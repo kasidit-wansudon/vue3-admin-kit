@@ -125,7 +125,7 @@ npm run typecheck
 npm run lint
 ```
 
-`test:browser` needs an installed Google Chrome. All tests use the demo API, whatever address is in `.env`.
+`test:browser` needs a Chrome or Chromium; `CHROME_PATH=/path/to/chrome` names one that is not found by itself. All tests use the demo API, whatever address is in `.env`.
 
 ## License
 

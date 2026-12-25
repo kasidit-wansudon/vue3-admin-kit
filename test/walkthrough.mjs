@@ -1,9 +1,24 @@
-// The built kit in the installed Google Chrome, used as people use it: npm run test:browser
+// The built kit in Chrome, used as people use it: npm run test:browser
 // Access tokens live for two seconds here, so almost every step also renews one.
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
+
+// The browser at CHROME_PATH, else an installed Chrome or Chromium, else the Chromium of Playwright
+const executablePath = process.env.CHROME_PATH || [
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/Applications/Chromium.app/Contents/MacOS/Chromium',
+  '/opt/google/chrome/chrome',
+  '/usr/bin/chromium',
+  ...[process.env.LOCALAPPDATA, process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)']].map((folder) => `${folder}/Google/Chrome/Application/chrome.exe`),
+  chromium.executablePath(),
+].find((path) => existsSync(path))
+if (!executablePath) {
+  console.error('No Chrome or Chromium found. Name one: CHROME_PATH=/path/to/chrome npm run test:browser')
+  process.exit(1)
+}
 
 process.env.DEMO_TOKEN_SECONDS = '2'
 // This walk creates and deletes users. Whatever .env says, it must never meet a real API.
@@ -12,7 +27,7 @@ const outDir = 'node_modules/.walkthrough'
 await build({ logLevel: 'error', build: { outDir, emptyOutDir: true } })
 const server = await preview({ logLevel: 'error', build: { outDir }, preview: { port: Number(process.env.PORT ?? 4180), strictPort: true } })
 const home = server.resolvedUrls.local[0].replace(/\/$/, '')
-const browser = await chromium.launch({ channel: 'chrome' })
+const browser = await chromium.launch({ executablePath })
 const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
 const people = { mali: 'demo-admin', tom: 'demo-editor', ivy: 'demo-guest' }
 let failed = 0
@@ -197,6 +212,7 @@ await check('signing out leaves neither an open question nor an error message be
 
   // The same from the dialog that asks for the password, with a refused delete waiting behind it.
   await fillLogin(page, 'mali')
+  await page.locator('.shell').waitFor() // leaving earlier would cancel the sign-in
   await page.goto('/users')
   await page.getByRole('button', { name: /^Delete/ }).nth(3).click()
   await page.evaluate(() => fetch('/api/v1/auth/logout', { method: 'POST' }))
