@@ -1,0 +1,26 @@
+{
+  "nav": { "main": "Main", "menu": "Menu", "dashboard": "Overview", "users": "Users", "signOut": "Sign out", "skip": "Skip to content" },
+  "theme": { "label": "Theme", "light": "Light", "dark": "Dark", "system": "System" },
+  "language": "Language",
+  "login": {
+    "title": "Sign in", "email": "E-mail", "password": "Password", "submit": "Sign in", "demo": "Demo account",
+    "expired": "Your session has ended", "expiredHelp": "Sign in again to go on. What you have entered is still here."
+  },
+  "dashboard": { "total": "Users", "active": "Active", "inactive": "Switched off", "roles": "Users per role", "newest": "Newest users" },
+  "user": {
+    "name": "Name", "email": "E-mail", "role": "Role", "status": "Status", "created": "Created", "actions": "Actions",
+    "active": "Active", "inactive": "Off", "activeHelp": "Can sign in",
+    "create": "New user", "edit": "Edit user", "save": "Save", "cancel": "Cancel", "saved": "{name} saved",
+    "delete": "Delete", "deleteAsk": "Delete {name}? This cannot be undone.", "deleted": "{name} deleted",
+    "search": "Search name or e-mail", "none": "No users found", "count": "no users | {n} user | {n} users",
+    "editNamed": "Edit {name}", "deleteNamed": "Delete {name}"
+  },
+  "role": { "admin": "Administrator", "editor": "Editor", "guest": "Guest" },
+  "form": { "leave": "Leave without saving?", "leaveHelp": "Your changes will be lost.", "leaveYes": "Leave", "stay": "Stay" },
+  "error": {
+    "title": "That did not work", "retry": "Try again", "home": "To the overview",
+    "network": "The server cannot be reached.", "server": "The server has a problem. Try again later.", "unknown": "Something went wrong.",
+    "missing": "Not found", "missingHelp": "This page or entry does not exist.",
+    "forbidden": "No access", "forbiddenHelp": "Your account does not have the right to see this page."
+  }
+}

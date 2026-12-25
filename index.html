@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%230f766e'/><path d='M4 5h8M4 8h8M4 11h5' stroke='white' stroke-width='1.6'/></svg>" />
+    <title>Admin Panel</title>
+    <script>
+      // Before the first paint, or a dark page starts with a white flash.
+      try {
+        var theme = localStorage.getItem('admin-kit.theme')
+        if (theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.className = 'dark'
+      } catch (e) {}
+    </script>
+    <style>html { background: #fafaf9 } html.dark { background: #1c1917; color-scheme: dark }</style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
