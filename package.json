@@ -1,27 +1,46 @@
 {
   "name": "vue3-admin-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "description": "Admin panel starter: Vue 3, PrimeVue 4, Laravel-style API, sessions that expire without losing work, English and Thai",
   "private": true,
+  "license": "MIT",
+  "author": "Kasidit Wansudon",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc && vite build",
+    "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest",
-    "lint": "eslint . --ext .vue,.ts,.tsx"
+    "lint": "eslint .",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run",
+    "test:browser": "vite build --logLevel error && node test/walkthrough.mjs"
   },
   "dependencies": {
-    "vue": "^3.4.0",
-    "pinia": "^2.1.0",
-    "vue-router": "^4.2.0",
-    "@vueuse/core": "^10.0.0"
+    "@primeuix/themes": "^2.0.3",
+    "axios": "^1.23.0",
+    "pinia": "^4.1.1",
+    "primeicons": "^7.0.0",
+    "primelocale": "^2.9.1",
+    "primevue": "^4.5.5",
+    "vue": "^3.5.48",
+    "vue-i18n": "^11.6.0",
+    "vue-router": "^5.7.7"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^5.0.0",
-    "vite": "^5.0.0",
-    "typescript": "^5.3.0",
-    "vue-tsc": "^2.0.0",
-    "tailwindcss": "^3.4.0",
-    "autoprefixer": "^10.4.0",
-    "vitest": "^1.0.0"
+    "@types/node": "^22.20.8",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vue/eslint-config-typescript": "^14.9.0",
+    "axe-core": "^4.14.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-vue": "^10.14.0",
+    "jsdom": "^31.3.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.4"
   }
 }
