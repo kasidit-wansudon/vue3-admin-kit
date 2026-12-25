@@ -32,5 +32,6 @@ async function retry() {
   <PageMessage v-if="auth.offline" kind="network" @retry="retry" />
   <RouterView v-else />
   <Toast position="bottom-right" />
-  <ConfirmDialog />
+  <!-- An open question names a user. It has to go when somebody signs out in another tab. -->
+  <ConfirmDialog v-if="auth.user" />
 </template>

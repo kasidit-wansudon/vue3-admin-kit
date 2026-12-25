@@ -1,4 +1,4 @@
-import axios, { type AxiosInstance } from 'axios'
+import type { AxiosInstance } from 'axios'
 import { getCurrentScope, onScopeDispose, ref, shallowRef } from 'vue'
 import { api } from '../api/http'
 import type { Page, Pagination } from '../api/types'
@@ -41,7 +41,7 @@ export function useCrud<T extends object>(url: string, http: AxiosInstance = api
       pagination.value = page.meta
       error.value = null
     } catch (reason) {
-      if (running === mine && !axios.isCancel(reason)) error.value = reason
+      if (running === mine) error.value = reason
     } finally {
       if (running === mine) {
         running = null

@@ -3,10 +3,14 @@
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { chromium } from 'playwright-core'
-import { preview } from 'vite'
+import { build, preview } from 'vite'
 
 process.env.DEMO_TOKEN_SECONDS = '2'
-const server = await preview({ logLevel: 'error', preview: { port: Number(process.env.PORT ?? 4180), strictPort: true } })
+// This walk creates and deletes users. Whatever .env says, it must never meet a real API.
+Object.assign(process.env, { VITE_API_URL: '', VITE_APP_NAME: '', VITE_DEFAULT_LOCALE: '' })
+const outDir = 'node_modules/.walkthrough'
+await build({ logLevel: 'error', build: { outDir, emptyOutDir: true } })
+const server = await preview({ logLevel: 'error', build: { outDir }, preview: { port: Number(process.env.PORT ?? 4180), strictPort: true } })
 const home = server.resolvedUrls.local[0].replace(/\/$/, '')
 const browser = await chromium.launch({ channel: 'chrome' })
 const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
@@ -90,6 +94,12 @@ await check('a page number that does not exist becomes the last page', async (pa
   await signIn(page, 'mali', '/users?page=99')
   await page.waitForURL('**/users?page=6')
   assert.equal(await page.locator('tbody tr').count(), 10)
+  // Once more from page 6 itself.
+  await page.evaluate(() => {
+    history.pushState({}, '', '/users?page=99')
+    dispatchEvent(new PopStateEvent('popstate', { state: {} }))
+  })
+  await page.waitForURL('**/users?page=6')
 })
 
 await check('create, correct, change and delete a user', async (page) => {
@@ -152,6 +162,49 @@ await check('a session that ends during work asks for the password and then save
   await dialog.getByRole('button', { name: 'Sign in' }).click()
   await page.getByText('Not lost saved').waitFor()
   await dialog.waitFor({ state: 'hidden' })
+})
+
+await check('what is typed while the form is being saved is not lost silently', async (page, context) => {
+  await signIn(page, 'mali', '/users/9/edit')
+  await page.locator('#name').fill('Sent')
+  let release
+  const held = new Promise((resolve) => (release = resolve))
+  await context.route('**/api/v1/users/9', async (route) => {
+    if (route.request().method() === 'PATCH') await held
+    await route.continue()
+  })
+  await page.getByRole('button', { name: 'Save' }).click()
+  await page.locator('#email').fill('late@example.com')
+  release()
+  await page.getByText('Sent saved').waitFor()
+  await page.getByRole('button', { name: 'Stay' }).click()
+  const [second] = await Promise.all([
+    page.waitForRequest((r) => r.method() === 'PATCH'),
+    page.getByRole('button', { name: 'Save' }).click(),
+  ])
+  assert.deepEqual(second.postDataJSON(), { email: 'late@example.com' })
+})
+
+await check('signing out leaves neither an open question nor an error message behind', async (page, context) => {
+  await signIn(page, 'mali', '/users')
+  await page.getByRole('button', { name: /^Delete/ }).nth(3).click()
+  await page.getByRole('alertdialog').waitFor()
+  const other = await context.newPage()
+  await other.goto('/')
+  await other.getByRole('button', { name: 'Sign out' }).click()
+  await page.waitForURL('**/login')
+  await page.getByRole('alertdialog').waitFor({ state: 'detached' })
+
+  // The same from the dialog that asks for the password, with a refused delete waiting behind it.
+  await fillLogin(page, 'mali')
+  await page.goto('/users')
+  await page.getByRole('button', { name: /^Delete/ }).nth(3).click()
+  await page.evaluate(() => fetch('/api/v1/auth/logout', { method: 'POST' }))
+  await page.getByRole('button', { name: 'Delete', exact: true }).click()
+  await page.getByRole('dialog', { name: 'Your session has ended' }).getByRole('button', { name: 'Sign out' }).click()
+  await page.waitForURL('**/login')
+  await page.waitForTimeout(300)
+  assert.equal(await page.locator('.p-toast-message').count(), 0)
 })
 
 await check('five tabs renew at the same moment without ending the session', async (page, context) => {

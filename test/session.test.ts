@@ -132,6 +132,82 @@ describe('signing out', () => {
     expect(net.cookie).toBe('')
     expect(refreshes()).toHaveLength(0)
   })
+
+  it('offline is forgotten once somebody has signed in again', async () => {
+    const auth = await signedIn()
+    net.online = false
+    await auth.logout()
+    net.online = true
+    await auth.login('tom@example.com', 'demo-editor')
+
+    setActivePinia(createPinia())
+    const next = useAuthStore()
+    await next.restore()
+    expect(next.user?.name).toBe('Tom Berg')
+  })
+})
+
+describe('when somebody else signs in', () => {
+  // The page then starts over, which jsdom cannot do; it only notes that on the console.
+  beforeEach(() => void vi.spyOn(console, 'error').mockImplementation(() => {}))
+  afterEach(() => void vi.restoreAllMocks())
+  const saved = () => net.log().filter((c) => c.startsWith('PATCH') && c.endsWith('200'))
+
+  it('in the dialog, the waiting request of the first user is not sent in his name', async () => {
+    const auth = await signedIn()
+    later(61)
+    net.cookie = ''
+    const failed = expect(api.patch('/api/v1/users/9', { name: 'x' })).rejects.toBeInstanceOf(SignedOut)
+    await until(() => auth.expired)
+    void auth.login('tom@example.com', 'demo-editor')
+    await failed
+    expect([auth.user, auth.token(), saved()]).toEqual([null, '', []])
+  })
+
+  it('in another tab without this one hearing of it, the renewal notices', async () => {
+    const auth = await signedIn()
+    await net.send('POST', '/api/v1/auth/login', { email: 'tom@example.com', password: 'demo-editor' })
+    later(61)
+    void api.patch('/api/v1/users/9', { name: 'x' })
+    await until(() => auth.user === null)
+    expect([auth.token(), saved()]).toEqual(['', []])
+  })
+})
+
+describe('taking turns with the other tabs', () => {
+  beforeEach(() => {
+    let last: Promise<unknown> = Promise.resolve()
+    const request = (_name: string, work: () => Promise<unknown>) => (last = last.then(work, work))
+    Object.defineProperty(navigator, 'locks', { configurable: true, value: { request } })
+  })
+  afterEach(() => void Reflect.deleteProperty(navigator, 'locks'))
+
+  it('signs out after a renewal that has begun, so that its new cookie does not stay behind', async () => {
+    const auth = await signedIn()
+    later(61)
+    const slow = gate()
+    let begun = false
+    net.before = (call) => (call.includes('auth/refresh') ? ((begun = true), slow.wait) : undefined)
+    const failed = expect(api.get('/api/v1/users')).rejects.toBeInstanceOf(SignedOut)
+    await until(() => begun)
+    const out = auth.logout()
+    slow.open()
+    await Promise.all([failed, out])
+    expect(net.log().slice(1)).toEqual(['POST /api/v1/auth/refresh 200', 'POST /api/v1/auth/logout 204'])
+  })
+
+  it('does not renew any more when the user signed out while it was waiting', async () => {
+    const auth = await signedIn()
+    later(61)
+    const slow = gate()
+    void navigator.locks.request('admin-kit-session', () => slow.wait)
+    const failed = expect(api.get('/api/v1/users')).rejects.toBeInstanceOf(SignedOut)
+    await until(() => net.calls.length === 1)
+    const out = auth.logout()
+    slow.open()
+    await Promise.all([failed, out])
+    expect(refreshes()).toEqual([])
+  })
 })
 
 describe('the start of the page', () => {

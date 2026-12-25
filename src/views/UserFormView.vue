@@ -60,8 +60,10 @@ async function submit() {
   errors.value = {}
   problem.value = ''
   try {
-    const user = props.id ? await update(props.id, changes.value) : await create({ ...form })
-    saved.value = { ...form }
+    const sent = { ...form }
+    const user = props.id ? await update(props.id, changes.value) : await create(sent)
+    // Not the form as it is now: what was typed while the request was on its way is not saved yet.
+    saved.value = sent
     toast.add({ severity: 'success', summary: t('user.saved', { name: user.name }), life: 4000 })
     await router.push({ name: 'users' })
   } catch (error) {

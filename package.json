@@ -7,7 +7,7 @@
   "author": "Kasidit Wansudon",
   "type": "module",
   "engines": {
-    "node": ">=22.18"
+    "node": ">=22.22.2"
   },
   "scripts": {
     "dev": "vite",
@@ -16,7 +16,7 @@
     "lint": "eslint .",
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run",
-    "test:browser": "vite build --logLevel error && node test/walkthrough.mjs"
+    "test:browser": "node test/walkthrough.mjs"
   },
   "dependencies": {
     "@primeuix/themes": "^2.0.3",

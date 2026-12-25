@@ -11,7 +11,7 @@ import type { User } from '../api/types'
 import AppDataTable from '../components/AppDataTable.vue'
 import { useCrud } from '../composables/useCrud'
 import { useListQuery } from '../composables/useListQuery'
-import { useAuthStore } from '../stores/auth'
+import { SignedOut, useAuthStore } from '../stores/auth'
 
 const { t, locale } = useI18n()
 const auth = useAuthStore()
@@ -25,13 +25,14 @@ watch(query, (now, before) => {
   if (JSON.stringify(now) !== JSON.stringify(before)) void fetchList({ ...now, search: now.search || undefined })
 }, { immediate: true })
 // The address asked for page 9 of 6, or the last row of the last page was deleted.
-watch(() => pagination.value.current_page, (page) => page < query.value.page && change({ page }, 'replace'))
+watch(pagination, ({ current_page: page }) => page < query.value.page && change({ page }, 'replace'))
 
 async function deleteNow(user: User) {
   try {
     await remove(user.id)
     toast.add({ severity: 'success', summary: t('user.deleted', { name: user.name }), life: 4000 })
   } catch (reason) {
+    if (reason instanceof SignedOut) return
     toast.add({ severity: 'error', summary: t('error.title'), detail: errorText(reason) })
   }
 }

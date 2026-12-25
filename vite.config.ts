@@ -17,6 +17,7 @@ export default defineConfig(({ mode }) => {
     ],
     // Vue, the router, the theme and PrimeVue's dialogs are needed on every page: about 180 kB with gzip.
     build: { chunkSizeWarningLimit: 750 },
-    test: { environment: 'jsdom', include: ['test/**/*.test.ts'] },
+    // An address in .env is for the site. The tests bring their own server.
+    test: { environment: 'jsdom', include: ['test/**/*.test.ts'], env: { VITE_API_URL: '' } },
   }
 })
