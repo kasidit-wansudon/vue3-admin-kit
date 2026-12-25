@@ -6,7 +6,7 @@ What it cares about most is the moment a session ends. In many panels you press 
 
 ## Quick start
 
-Needs Node 22.18 or newer.
+Needs Node 22.22.2 or newer.
 
 ```bash
 git clone https://github.com/kasidit-wansudon/vue3-admin-kit
@@ -23,7 +23,11 @@ No backend is needed: the development server answers `/api/v1` with a [demo API]
 | `tom@example.com` | `demo-editor` | see and change users |
 | `ivy@example.com` | `demo-guest` | only the overview |
 
-To see a session end, sign in, open a user, delete the cookie `refresh` in the developer tools, wait a minute and save.
+To see a session end: sign in, open a user, change the name, and end the session behind the page's back in the browser's console. Then press "Save".
+
+```js
+fetch('/api/v1/auth/logout', { method: 'POST' })
+```
 
 ## What is in it
 
@@ -38,7 +42,7 @@ To see a session end, sign in, open a user, delete the cookie `refresh` in the d
 - An older answer never replaces a newer one. Deleting the last row of the last page shows the page before it.
 
 **Forms** ([`UserFormView`](src/views/UserFormView.vue))
-- Messages of a 422 answer appear at their fields. Only changed fields are sent. Leaving with unsaved changes asks first.
+- Messages of a 422 answer appear at their fields. When a user is edited, only changed fields are sent. Leaving with unsaved changes asks first, also for what was typed while the form was being saved.
 
 **Rights:** a route names the right it needs, buttons ask `auth.can('users.create')`. This only decides what is shown; the API has to check every request itself, as the demo API does.
 
@@ -107,6 +111,7 @@ npm run preview    # serves dist/ together with the demo API
 
 - No registration, forgotten password or two-factor sign-in: they depend on your backend.
 - If two people change the same field of the same user, the later save wins.
+- If the answer to a renewal gets lost on the way, a server that accepts each refresh token once refuses the next one. Then the password is asked, as for any session that has ended.
 - Tabs take turns through the Web Locks API, which browsers offer on HTTPS and localhost only. Over plain HTTP two tabs may renew at the same time.
 - Stays on PrimeVue 4, which is under the MIT license. PrimeVue 5 has a license of its own.
 - Checked in Chrome, not in Firefox or Safari.
@@ -120,7 +125,7 @@ npm run typecheck
 npm run lint
 ```
 
-`test:browser` needs an installed Google Chrome.
+`test:browser` needs an installed Google Chrome. All tests use the demo API, whatever address is in `.env`.
 
 ## License
 
