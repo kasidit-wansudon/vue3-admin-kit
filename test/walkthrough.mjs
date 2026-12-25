@@ -3,17 +3,19 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { chromium } from 'playwright-core'
+import playwright from 'playwright-core'
 import { build, preview } from 'vite'
 
-// The browser at CHROME_PATH, else an installed Chrome or Chromium, else the Chromium of Playwright
-const executablePath = process.env.CHROME_PATH || [
+// ENGINE=firefox or ENGINE=webkit takes that build of Playwright. Without it: the browser at
+// CHROME_PATH, else an installed Chrome or Chromium, else the Chromium of Playwright
+const engine = playwright[process.env.ENGINE || 'chromium']
+const executablePath = process.env.ENGINE ? engine.executablePath() : process.env.CHROME_PATH || [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/Applications/Chromium.app/Contents/MacOS/Chromium',
   '/opt/google/chrome/chrome',
   '/usr/bin/chromium',
   ...[process.env.LOCALAPPDATA, process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)']].map((folder) => `${folder}/Google/Chrome/Application/chrome.exe`),
-  chromium.executablePath(),
+  engine.executablePath(),
 ].find((path) => existsSync(path))
 if (!executablePath) {
   console.error('No Chrome or Chromium found. Name one: CHROME_PATH=/path/to/chrome npm run test:browser')
@@ -27,7 +29,7 @@ const outDir = 'node_modules/.walkthrough'
 await build({ logLevel: 'error', build: { outDir, emptyOutDir: true } })
 const server = await preview({ logLevel: 'error', build: { outDir }, preview: { port: Number(process.env.PORT ?? 4180), strictPort: true } })
 const home = server.resolvedUrls.local[0].replace(/\/$/, '')
-const browser = await chromium.launch({ executablePath })
+const browser = await engine.launch({ executablePath })
 const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
 const people = { mali: 'demo-admin', tom: 'demo-editor', ivy: 'demo-guest' }
 let failed = 0

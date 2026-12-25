@@ -114,7 +114,7 @@ npm run preview    # serves dist/ together with the demo API
 - If the answer to a renewal gets lost on the way, a server that accepts each refresh token once refuses the next one. Then the password is asked, as for any session that has ended.
 - Tabs take turns through the Web Locks API, which browsers offer on HTTPS and localhost only. Over plain HTTP two tabs may renew at the same time.
 - Stays on PrimeVue 4, which is under the MIT license. PrimeVue 5 has a license of its own.
-- Checked in Chrome, not in Firefox or Safari.
+- Checked on 25 December 2026 in Chromium 161, Firefox 162 and WebKit 27.2, the engine of Safari (the builds of Playwright 1.66). Not checked in Safari itself or on a phone.
 
 ## Tests
 
@@ -125,7 +125,7 @@ npm run typecheck
 npm run lint
 ```
 
-`test:browser` needs a Chrome or Chromium; `CHROME_PATH=/path/to/chrome` names one that is not found by itself. All tests use the demo API, whatever address is in `.env`.
+`test:browser` needs a Chrome or Chromium; `CHROME_PATH=/path/to/chrome` names one that is not found by itself. For the other two engines: `npx playwright-core install firefox webkit`, then `ENGINE=firefox npm run test:browser` or `ENGINE=webkit npm run test:browser`. All tests use the demo API, whatever address is in `.env`.
 
 ## License
 
